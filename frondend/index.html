@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>contact manager</title>
+        <style>
+     body {
+         font-family: Arial;
+         padding: 20px;
+    }
+     input {
+         margin: 5px;
+     }
+        </style>
+    </head>
+    <body>
+        <h1>Contact Manager</h1>
+        <form id="contactForm">
+    <input type="text" id="name" placeholder="Name" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="text" id="phone" placeholder="Phone" required />
+    <button type="submit">Add Contact</button>
+  </form>
+  <!-- Update Contact Form -->
+  <h2>Update Contact</h2>
+  <form id="updateForm">
+    <input type="text" id="updateId" placeholder="Contact ID" required>
+    <input type="text" id="updateName" placeholder="New Name">
+    <input type="email" id="updateEmail" placeholder="New Email">
+    <button type="submit">Update</button>
+  </form>
+  <!-- Delete Contact Form -->
+  <h2>Delete Contact</h2>
+  <form id="deleteForm">
+    <input type="text" id="deleteId" placeholder="Contact ID" required>
+    <button type="submit">Delete</button>
+  </form>
+   <!-- Display Contacts -->
+  <h2>All Contacts</h2>
+  <button id="loadContacts">Load Contacts</button>
+  <ul id="contactList"></ul>
+
+<script>
+    document.getElementById('contactForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+const name=document.getElementById('name').value;
+const email = document.getElementById('email').value;
+const phone = document.getElementById('phone').value;
+
+
+  try {
+    const res = await fetch('http://localhost:5000/api/contact/createcontact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, phone })
+    });
+
+    const data = await res.json();
+    alert('Contact saved!');
+    this.reset(); // clear the form
+  } catch (error) {
+    alert('Error: ' + error.message);
+  }
+});
+
+  
+  document.getElementById('updateForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('updateId').value.trim();
+  const name = document.getElementById('updateName').value.trim();
+  const email = document.getElementById('updateEmail').value.trim();
+
+  const res = await fetch(`http://localhost:5000/api/contact/updatecontact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, name, email })
+  });  
+
+  alert(await res.text());
+});
+// DELETE
+document.getElementById('deleteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('deleteId').value.trim();
+
+  const res = await fetch(`http://localhost:5000/api/contact/deletecontact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+
+  alert(await res.text());
+});
+// READ
+document.getElementById('loadContacts').addEventListener('click', async () => {
+    
+  const res = await fetch(`http://localhost:5000/api/contact/getcontact`);
+  const data = await res.json();
+  
+  const list = document.getElementById('contactList');
+   list.innerHTML = "";
+  data.forEach(c => {
+     const li = document.createElement('li');
+    li.textContent = `${c._id} - ${c.name} (${c.email})`;
+     list.appendChild(li);
+   });
+});
+</script>
+    </body>
+</html>
